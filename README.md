@@ -5,14 +5,18 @@ Schedule photo posts for up to five Instagram accounts from desktop Chrome. Each
 > [!NOTE]
 > **Fototakt is exclusively for single-photo feed posts.** Support for videos, Reels, Stories, carousels or any other Instagram content type will not be added.
 
+> [!WARNING]
+> **You use Fototakt entirely at your own risk.** You are solely responsible for how you use the extension and for complying with the [Instagram Terms of Use](https://help.instagram.com/581066165581870/). Only use Fototakt if you have permission to automate access to Instagram.
+>
+> Violating Instagram’s terms may result in account restrictions, temporary suspensions or permanent bans. To the fullest extent permitted by applicable law, Fototakt’s developers and contributors accept no liability for these or any other consequences of your use of the extension.
+
 **[Download the latest release](https://github.com/braunglasrakete/fototakt/releases/latest)** · [Installation](#installation) · [Scheduling](#scheduling) · [Troubleshooting](#troubleshooting) · [License](#license)
 
 ![English Fototakt planner showing a two-day schedule and a six-hour schedule for separate demo accounts](docs/planner.png)
 
 *The screenshots use fictional account names and sample images. The left schedule is paused for editing. The right schedule is active.*
 
-> [!IMPORTANT]
-> Use Fototakt only if you have permission to automate access to Instagram. Read the [Instagram Terms of Use](https://help.instagram.com/581066165581870/). This independent extension interacts with the Instagram website. Changes to the website, login requirements or account restrictions can interrupt posting.
+This independent extension interacts with the Instagram website. Changes to the website, login requirements or account restrictions can interrupt posting.
 
 ## Installation
 
