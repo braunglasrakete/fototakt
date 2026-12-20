@@ -2,6 +2,9 @@
 
 Schedule photo posts for up to five Instagram accounts from desktop Chrome. Each account has its own queue, captions and posting interval. Fototakt stores your plans and prepared photos in your Chrome profile and runs while Chrome is open.
 
+> [!NOTE]
+> **Fototakt is exclusively for single-photo feed posts.** Support for videos, Reels, Stories, carousels or any other Instagram content type will not be added.
+
 **[Download the latest release](https://github.com/braunglasrakete/fototakt/releases/latest)** · [Installation](#installation) · [Scheduling](#scheduling) · [Troubleshooting](#troubleshooting) · [License](#license)
 
 ![English Fototakt planner showing a two-day schedule and a six-hour schedule for separate demo accounts](docs/planner.png)
