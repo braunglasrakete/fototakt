@@ -252,5 +252,17 @@ language.onchange=async()=>{
  }catch(e){language.value=document.documentElement.lang;show(e)}
 }
 globalThis.addEventListener?.('pagehide',()=>{for(const c of cards.values())c.flush().catch(()=>{})})
+const risk=document.querySelector('#risk')
+const acknowledged='riskNoticeAcknowledged'
+function dismissNotice(){
+ localStorage.setItem(acknowledged,'yes')
+ risk.close()
+}
+document.querySelector('#acknowledge').onclick=dismissNotice
+risk.oncancel=event=>event.preventDefault()
+globalThis.addEventListener?.('storage',event=>{
+ if(event.key===acknowledged&&event.newValue==='yes'&&risk.open)risk.close()
+})
 await languageChanged()
+if(localStorage.getItem(acknowledged)!=='yes')risk.showModal()
 setInterval(refresh,2000)

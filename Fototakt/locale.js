@@ -1,5 +1,10 @@
 export const languages={de:'Deutsch',en:'English'}
 const rows=`
+riskTitle|Du nutzt Fototakt auf eigene Gefahr.|You use Fototakt entirely at your own risk.
+riskDuty|Du bist allein dafür verantwortlich, wie du die Erweiterung nutzt und dass du die Nutzungsbedingungen von Instagram einhältst. Verwende Fototakt nur, wenn du die Erlaubnis hast, automatisiert auf Instagram zuzugreifen.|You are solely responsible for how you use the extension and for complying with the Instagram Terms of Use. Only use Fototakt if you have permission to automate access to Instagram.
+riskLiability|Verstöße gegen die Nutzungsbedingungen von Instagram können zu Kontoeinschränkungen, vorübergehenden Sperren oder dauerhaften Kontosperren führen. Soweit gesetzlich zulässig, übernehmen die Entwickler und Mitwirkenden von Fototakt keine Haftung für diese oder andere Folgen der Nutzung.|Violating Instagram’s terms may result in account restrictions, temporary suspensions or permanent bans. To the fullest extent permitted by applicable law, Fototakt’s developers and contributors accept no liability for these or any other consequences of your use of the extension.
+terms|Nutzungsbedingungen von Instagram ↗|Instagram Terms of Use ↗
+understood|Verstanden|I understand
 accounts|Konten|Accounts
 language|Sprache|Language
 title|Deine Fotopläne|Your photo schedules

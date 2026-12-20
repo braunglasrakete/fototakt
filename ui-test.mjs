@@ -17,15 +17,18 @@ function makeCard(){
  root.nodes.form.elements=Object.assign(fields.map(([,e])=>e),Object.fromEntries(fields))
  return root
 }
+const risk={open:false,showModal(){this.open=true},close(){this.open=false}}
+const acknowledgement=new Element()
 const main=new Element(),language=new Element(),accounts=new Element()
 globalThis.document=Object.assign(new Element(),{
  documentElement:{},createElement:()=>new Element(),
- nodes:{main,'#language':language,'#accounts':accounts,template:{content:{firstElementChild:{cloneNode:makeCard}}}}
+ nodes:{main,'#risk':risk,'#acknowledge':acknowledgement,'#language':language,'#accounts':accounts,template:{content:{firstElementChild:{cloneNode:makeCard}}}}
 })
 globalThis.Option=globalThis.Image=Element
 let stored='fr'
 Object.defineProperty(globalThis,'navigator',{value:{language:'de-DE'},configurable:true})
-globalThis.localStorage={getItem:()=>stored,setItem:(key,v)=>{stored=v}}
+const values=new Map()
+globalThis.localStorage={getItem:key=>key==='language'?stored:values.get(key),setItem:(key,v)=>{if(key==='language')stored=v;else values.set(key,v)}}
 globalThis.alert=msg=>assert.fail(msg)
 let accept=true
 globalThis.confirm=()=>accept
@@ -48,6 +51,10 @@ globalThis.indexedDB={open(){
  return req
 }}
 await import('./Fototakt/plan.js')
+assert.equal(risk.open,true)
+acknowledgement.onclick()
+assert.equal(risk.open,false)
+assert.equal(values.get('riskNoticeAcknowledged'),'yes')
 assert.equal(language.children.length,2)
 assert.equal(language.value,'de')
 assert.equal(stored,'de')

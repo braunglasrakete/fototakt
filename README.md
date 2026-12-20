@@ -20,11 +20,11 @@ This independent extension interacts with the Instagram website. Changes to the 
 
 ## Installation
 
-1. Download **Fototakt-1.3.0.zip** from the [release assets](https://github.com/braunglasrakete/fototakt/releases/tag/v1.3.0). Extract the archive to a permanent location.
+1. Download **Fototakt-1.3.1.zip** from the [release assets](https://github.com/braunglasrakete/fototakt/releases/tag/v1.3.1). Extract the archive to a permanent location.
 2. Open `chrome://extensions` in desktop Chrome 120 or later and enable **Developer mode**.
 3. Choose **Load unpacked** and select the **Fototakt** folder containing `manifest.json`.
 4. Sign in at [www.instagram.com](https://www.instagram.com/) in the same Chrome profile. Set Instagram to English or German.
-5. Click the extension icon to open the planner. Choose your account count and interface language.
+5. Click the extension icon to open the planner. Read the one-time warning and click **I understand**. The acknowledgment is stored locally for this Chrome profile. Choose your account count and interface language.
 
 **Updating an existing installation**  
 Close the planner tabs. Replace the extension files inside the existing Fototakt folder, including the entire `_locales` directory. Click **Reload** in `chrome://extensions`. Keep the same Chrome profile and folder path. Removing the extension can erase the local queues and schedules.

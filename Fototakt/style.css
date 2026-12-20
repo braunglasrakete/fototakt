@@ -14,3 +14,8 @@ small{display:block;color:#42645d;margin-bottom:12px}
 .caption{flex:0 0 100%;min-width:0;resize:vertical;border:1px solid #cbd6d1;border-radius:8px;font:14px/1.4 system-ui;padding:8px 10px;color:inherit;background:white}
 .caption:focus{outline:2px solid #287566;outline-offset:-2px}
 .caption:read-only{background:#f4f7f5}.capnote{margin:0 0 0 auto;font-size:12px;overflow-wrap:anywhere}.capnote:empty{display:none}
+#risk{width:min(540px,92vw);padding:clamp(18px,4vw,30px);color:inherit;background:#fff;border:0;border-top:5px solid #c47922;border-radius:16px;box-shadow:0 12px 50px #122c3240}
+#risk::backdrop{background:#10282499}
+#risk h2{margin:0;font-size:23px;line-height:1.25}
+#risk .line{margin-top:22px;font-size:14px}
+#risk button{padding-inline:18px;font-weight:600}

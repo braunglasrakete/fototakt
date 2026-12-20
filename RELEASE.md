@@ -1,16 +1,13 @@
-Fototakt 1.3.0 adds an optional caption to each queued photo. Captions are saved locally, move with the photo and are checked in the Instagram editor before sharing.
+Fototakt now shows a one-time notice about responsible use, Instagram’s Terms of Use and the risk of account restrictions, suspensions and permanent bans.
 
-- Schedule up to five accounts with independent queues and intervals of 1–24 hours, days or weeks.
-- Reorder photos, select several entries or clear a queue in one step.
-- Use the English or German planner and Instagram interface.
-- Test the first photo and caption before activating a schedule. A test can send content to Instagram without publishing it.
+Open the planner and click **I understand** after reading the notice. The acknowledgment is saved locally in your Chrome profile and persists across language changes and extension updates. The notice is available in English and German. Existing schedules and queues are unchanged.
 
 ### Install or update
 
-Download **Fototakt-1.3.0.zip** below. Extract the archive and load the inner **Fototakt** folder through Developer mode in `chrome://extensions` on desktop Chrome 120 or later.
+Download **Fototakt-1.3.1.zip** below. Extract the archive and load the inner **Fototakt** folder through Developer mode in `chrome://extensions` on desktop Chrome 120 or later.
 
-For an update, replace the files in the existing extension folder and click **Reload**. Do not uninstall the extension if you want to keep your local queues.
+For an update, close open planner tabs, replace the files in the existing extension folder and click **Reload**. Do not uninstall the extension if you want to keep your local queues.
 
-Chrome must be running to post. Some account switches require manual sign-in or a security check. Only use automated access with Instagram’s permission.
+Only use Fototakt if you have permission to automate access to Instagram. Use it entirely at your own risk.
 
-Licensed under the PolyForm Noncommercial License 1.0.0. The automated Instagram tests are simulations.
+Licensed under the PolyForm Noncommercial License 1.0.0.
