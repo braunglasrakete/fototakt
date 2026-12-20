@@ -1,0 +1,29 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Fototakt</title>
+<link rel="stylesheet" href="style.css">
+<header><b>◩　Fototakt</b><div class="controls">
+<label><span data-t="accounts"></span><select id="accounts"></select></label>
+<label><span data-t="language"></span><select id="language"></select></label></div></header>
+<h1 data-t="title"></h1>
+<p data-t="intro"></p>
+<p data-t="help"></p>
+<main></main>
+<template>
+<section>
+<div class="line"><strong></strong><em></em></div>
+<form>
+<label><span data-t="username"></span><input name="user" required maxlength="31" placeholder="@username" autocomplete="off"></label>
+<div class="row"><label><span data-t="next"></span><input name="date" type="date" required></label><label><span data-t="time"></span><input type="time" name="time" required></label></div>
+<div class="row"><label><span data-t="interval"></span><select name="count"></select></label><label><span data-t="unit"></span><select name="unit"><option value="hours" data-t="hours"></option><option value="days" data-t="days"></option><option value="weeks" data-t="weeks"></option></select></label></div>
+<label><input name="square" type="checkbox"> <span data-t="square"></span></label>
+<label><input name="remember" type="checkbox"> <span data-t="remember"></span></label>
+<small data-t="private"></small>
+<button data-t="save"></button>
+</form>
+<p class="status" role="status"></p><div class="actions"></div>
+<label class="upload"><span data-t="add"></span><input hidden type="file" multiple accept="image/jpeg,image/png,image/webp"></label>
+<h3></h3><div class="queue"></div><div class="bulk"></div>
+<details><summary data-t="history"></summary><div></div></details>
+</section>
+</template>
+<footer><span data-t="notice"></span> <a href="https://www.instagram.com/" target="_blank" data-t="open"></a></footer>
+<script type="module" src="plan.js"></script></html>

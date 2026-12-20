@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Fototakt",
+  "version": "1.3.0",
+  "description": "__MSG_description__",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "alarms",
+    "scripting",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://www.instagram.com/*"
+  ],
+  "action": {
+    "default_title": "__MSG_openPlanner__"
+  },
+  "background": {
+    "service_worker": "worker.js",
+    "type": "module"
+  },
+  "options_page": "plan.html",
+  "default_locale": "en"
+}
