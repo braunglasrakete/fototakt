@@ -1,0 +1,48 @@
+name: Publish Fototakt
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['RELEASE.md']
+permissions:
+  contents: write
+concurrency: fototakt-release
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run offline tests
+        run: |
+          node test.mjs
+          node ui-test.mjs
+          node english-run.mjs
+      - name: Capture the planner in Chrome with sample data
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund playwright-core@1.56.1
+          node scripts/screenshots.mjs
+      - name: Save updated screenshots and publish the versioned ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./Fototakt/manifest.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/planner.png docs/queue.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Capture the planner and caption queue in Chrome"
+            gh auth setup-git
+            git push origin HEAD:main
+          fi
+          zip -qr "Fototakt-$version.zip" Fototakt LICENSE.md README.md docs RELEASE.md
+          unzip -tq "Fototakt-$version.zip"
+          gh release create "v$version" "Fototakt-$version.zip" --target "$(git rev-parse HEAD)" --title "Fototakt $version" --notes-file RELEASE.md
