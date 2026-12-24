@@ -20,7 +20,7 @@ This independent extension interacts with the Instagram website. Changes to the 
 
 ## Installation
 
-1. Download **Fototakt-1.3.2.zip** from the [release assets](https://github.com/braunglasrakete/fototakt/releases/tag/v1.3.2). Extract the archive to a permanent location.
+1. Download **Fototakt-1.3.3.zip** from the [release assets](https://github.com/braunglasrakete/fototakt/releases/tag/v1.3.3). Extract the archive to a permanent location.
 2. Open `chrome://extensions` in desktop Chrome 120 or later and enable **Developer mode**.
 3. Choose **Load unpacked** and select the **Fototakt** folder containing `manifest.json`.
 4. Sign in at [www.instagram.com](https://www.instagram.com/) in the same Chrome profile. Set Instagram to English or German.

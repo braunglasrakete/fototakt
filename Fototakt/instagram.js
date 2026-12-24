@@ -292,16 +292,24 @@ export async function instagram(step,user,jpeg,square,remember=false,boxSet=fals
    const photoInput=()=>{
     const root=dialog()
     if(!root)return
-    return root.querySelector('input[type=file][accept*="image"]')||
-     document.querySelector('input[type=file][accept*="image"]')
+    const selector='input[type=file][accept*="image" i],input[type=file][accept*=".jpg" i],input[type=file][accept*=".jpeg" i]'
+    const field=root.querySelector(selector)
+    if(field)return field
+    if(/neuen beitrag erstellen|create (a )?new post|vom computer auswählen|select from computer/i.test(root.innerText)){
+     const inputs=Array.from(root.querySelectorAll('input[type=file]:not([accept]),input[type=file][accept=""]'))
+     if(inputs.length===1)return inputs[0]
+     const external=Array.from(document.querySelectorAll(selector))
+     if(external.length===1)return external[0]
+    }
    }
    function editorButton(pattern,root){
-    const nodes=all('button,[role=button],[role=menuitem],a,[aria-label],span,[role=link],svg,[title]',root)
+    const nodes=all('button,[role=button],[role=menuitem],a,[aria-label],span,[role=link],svg,[title],div[dir],[tabindex],div',root)
     for(const node of nodes){
      if(node.closest('article,[role=article],[role=feed],footer'))continue
      const names=[...labels(node),norm(node.getAttribute('title')),norm(node.querySelector?.('title')?.textContent)]
      if(!names.some(name=>pattern.test(name.replace(/\s+/g,' '))))continue
      const target=node.closest('button,[role=button],[role=menuitem],a,[role=link]')||node
+     if(target.tagName==='DIV'&&!target.hasAttribute('role')&&!target.hasAttribute('tabindex')&&target.children.length)continue
      if(typeof target.click==='function'&&!target.disabled&&target.getAttribute('aria-disabled')!=='true')return target
     }
    }
@@ -315,12 +323,36 @@ export async function instagram(step,user,jpeg,square,remember=false,boxSet=fals
     }
     return editorButton(/^(beitrag|post)$/,document)
    }
-   if(!photoInput()){
-    const create=await wait(createButton,'Erstellen fehlt.')
-    if(account()!==user)throw Error('Profil hat sich geändert.')
-    create.click()
+   // The newer sidebar has a static "Create new" heading and a direct
+   // Post entry. Search within that group, never in the surrounding feed.
+   const directLabel=/^(beitrag|post)$/
+   function directPost(){
+    for(const bar of all('nav,[role=navigation]',document)){
+     const post=editorButton(directLabel,bar)
+     if(post)return post
+    }
+    const headings=all('h1,h2,h3,h4,[role=heading],span,div[dir],div')
+    for(const heading of headings){
+     if(heading.closest('article,main,[role=main],[role=feed],footer,[role=dialog],dialog'))continue
+     if(!/^(neu erstellen|create new|new post|neuer beitrag)$/.test(norm(heading.innerText).replace(/\s+/g,' ')))continue
+     for(let group=heading.parentElement;group&&group!==document.body;group=group.parentElement){
+      if(group.querySelector('main,[role=main],[role=feed],article'))break
+      const post=editorButton(directLabel,group)
+      if(post)return post
+     }
+    }
    }
-   let picked=false
+   function entryPoint(){
+    if(photoInput())return {open:true}
+    const direct=directPost()
+    if(direct)return {button:direct,direct:true}
+    const button=createButton()
+    if(button)return {button,direct:false}
+   }
+   const entry=await wait(entryPoint,'„Beitrag“ oder „Erstellen“ nicht gefunden.')
+   if(account()!==user)throw Error('Profil hat sich geändert.')
+   if(!entry.open)entry.button.click()
+   let picked=entry.open||entry.direct
    const input=await wait(()=>{
     const file=photoInput()
     if(file)return file
