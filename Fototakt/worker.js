@@ -21,7 +21,15 @@ async function execute(i,test){
   async function run(step){
    const caption=step==='prepare'||step==='share'?(item.caption??''):''
    const args=[step,job.user,step==='prepare'?jpeg:null,item.square,!!job.remember&&!remembered,boxSet,caption]
-   const [res]=await chrome.scripting.executeScript({target:{tabId:tab.id},func:instagram,args})
+   let res
+   try{
+    const results=await chrome.scripting.executeScript({target:{tabId:tab.id},func:instagram,args})
+    res=results?.[0]
+   }catch(e){
+    if(!/frame with id 0 (?:was removed|was not found)|no frame with id 0|execution context was destroyed|frame was detached|document was unloaded/i.test(e.message))throw e
+    throw Object.assign(new Error(e.message),{navigation:true})
+   }
+   if(res?.result==null)throw Object.assign(new Error('Instagram hat die Seite gewechselt.'),{navigation:true})
    if(step==='share'&&res?.result?.notShared){
     await update(p=>{p.uncertain=false})
     throw Error(res.result.error)
@@ -39,8 +47,31 @@ async function execute(i,test){
    }
    throw Error('Instagram lädt nicht.')
   }
+  // A replaced top frame can fail after tabs.get already reports "complete".
+  // Only retry before sharing. A lost Share result may mean the post is live.
+  let navigations=0
+  async function beforeShare(step){
+   for(;;){
+    try{return await run(step)}
+    catch(e){
+     if(!e.navigation)throw e
+     if(++navigations>3)throw Error('Instagram lädt wiederholt neu. Bitte erneut testen.')
+     await sleep(900)
+     if(step==='login'||step==='prepare'){
+      await loaded()
+      continue
+     }
+     // Re-enter the polling loop on the new page. Do not select the same
+     // saved row twice or resubmit a login after a navigation.
+     if(step==='signin'||step==='fallback')return 'selected'
+     if(step==='form')return 'submitted'
+     if(step==='confirm')return 'waiting'
+     return 'unknown'
+    }
+   }
+  }
   await loaded()
-  const login=await run('login')
+  const login=await beforeShare('login')
   if(login!=='ready'){
    function nextStage(state){
     if(state==='missingMore'||state==='unknown')return 'identify'
@@ -72,12 +103,7 @@ async function execute(i,test){
      lastState='external'
      continue
     }
-    let state
-    try{state=await run(stage)}
-    catch(e){
-     if((await chrome.tabs.get(tab.id)).status==='loading')continue
-     throw e
-    }
+    const state=await beforeShare(stage)
     if(state==='confirmation'&&lastState!=='confirmation')await askForLogin()
     lastState=state
     if(state==='confirmation'||state==='boxSet'||state==='remembered')continue
@@ -112,7 +138,8 @@ async function execute(i,test){
    if(!ready&&stage==='identify')throw Error('Profil nicht eindeutig. Instagram im breiten Desktopfenster öffnen, Hinweise schließen und Probelauf wiederholen.')
    if(!ready)throw Error('Anmeldung für @'+job.user+' nicht bestätigt. Bitte Chrome-Login prüfen und erneut testen.')
   }
-  await run('prepare')
+  if(login!=='ready')await loaded()
+  if(await beforeShare('prepare')!=='ready')throw Error('Teilen-Dialog fehlt.')
   if(test){
    await update(p=>{p.status='Probelauf erfolgreich · nichts veröffentlicht';p.busy=p.error=false})
    return

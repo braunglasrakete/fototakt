@@ -286,13 +286,53 @@ export async function instagram(step,user,jpeg,square,remember=false,boxSet=fals
   }
   if(step==='confirm')return !password()&&account()===user?'ready':'waiting'
   if(step==='prepare'){
+   // Account switches can briefly expose the new profile on the outgoing page.
    await wait(()=>account()===user,'Zielprofil nicht erkannt. Anmeldung oder Kontowechsel prüfen.')
-   const create=await wait(()=>control(/^(create|erstellen|new post|neuer beitrag)$/),'Erstellen fehlt.')
-   create.click()
-   await sleep(850)
-   if(!dialog()?.querySelector('input[type=file]'))control(/^(beitrag|post)$/,dialog()||document)?.click()
-   const input=await wait(()=>dialog()?.querySelector('input[type=file][accept*="image"]')||
-    (dialog()&&document.querySelector('input[type=file][accept*="image"]')),'Fotoauswahl fehlt.')
+   await sleep(800)
+   const photoInput=()=>{
+    const root=dialog()
+    if(!root)return
+    return root.querySelector('input[type=file][accept*="image"]')||
+     document.querySelector('input[type=file][accept*="image"]')
+   }
+   function editorButton(pattern,root){
+    const nodes=all('button,[role=button],[role=menuitem],a,[aria-label],span,[role=link],svg,[title]',root)
+    for(const node of nodes){
+     if(node.closest('article,[role=article],[role=feed],footer'))continue
+     const names=[...labels(node),norm(node.getAttribute('title')),norm(node.querySelector?.('title')?.textContent)]
+     if(!names.some(name=>pattern.test(name.replace(/\s+/g,' '))))continue
+     const target=node.closest('button,[role=button],[role=menuitem],a,[role=link]')||node
+     if(typeof target.click==='function'&&!target.disabled&&target.getAttribute('aria-disabled')!=='true')return target
+    }
+   }
+   const createLabels=/^(create|erstellen|new post|neuer beitrag|beitrag erstellen|neuen beitrag erstellen|create (a )?new post|create post|new publication)$/
+   const createButton=()=>all('nav,[role=navigation]').map(bar=>editorButton(createLabels,bar)).find(Boolean)||editorButton(createLabels,document)
+   const postButton=()=>{
+    const label=/^(beitrag|post|neuer beitrag|new post|beitrag erstellen|create post)$/
+    for(const root of all('[role=menu],[role=dialog],dialog,[popover]').reverse()){
+     const button=editorButton(label,root)
+     if(button)return button
+    }
+    return editorButton(/^(beitrag|post)$/,document)
+   }
+   if(!photoInput()){
+    const create=await wait(createButton,'Erstellen fehlt.')
+    if(account()!==user)throw Error('Profil hat sich geändert.')
+    create.click()
+   }
+   let picked=false
+   const input=await wait(()=>{
+    const file=photoInput()
+    if(file)return file
+    if(!picked){
+     const post=postButton()
+     if(post){
+      if(account()!==user)throw Error('Profil hat sich geändert.')
+      picked=true
+      post.click()
+     }
+    }
+   },'Fotoauswahl fehlt.')
    if(account()!==user)throw Error('Profil hat sich geändert.')
    const transfer=new DataTransfer()
    transfer.items.add(new File([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],'foto.jpg',{type:'image/jpeg'}))

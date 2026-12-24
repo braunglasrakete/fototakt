@@ -20,7 +20,7 @@ This independent extension interacts with the Instagram website. Changes to the 
 
 ## Installation
 
-1. Download **Fototakt-1.3.1.zip** from the [release assets](https://github.com/braunglasrakete/fototakt/releases/tag/v1.3.1). Extract the archive to a permanent location.
+1. Download **Fototakt-1.3.2.zip** from the [release assets](https://github.com/braunglasrakete/fototakt/releases/tag/v1.3.2). Extract the archive to a permanent location.
 2. Open `chrome://extensions` in desktop Chrome 120 or later and enable **Developer mode**.
 3. Choose **Load unpacked** and select the **Fototakt** folder containing `manifest.json`.
 4. Sign in at [www.instagram.com](https://www.instagram.com/) in the same Chrome profile. Set Instagram to English or German.
@@ -71,6 +71,8 @@ Prepared JPEGs, previews, captions and plans are stored in IndexedDB in the Chro
 | `unlimitedStorage` | Store local photo queues, subject to available disk space. |
 
 ## Troubleshooting
+
+- **Page reloaded during an account switch** — Fototakt retries interrupted setup up to three times and rechecks the target profile. It never retries the Share action automatically. If a previous error paused the schedule, run a test and reactivate it after a successful result.
 
 - **Login or profile check failed** — Complete the login in Chrome, check the username and run another test. A paused schedule must be reactivated.
 - **Caption could not be verified** — Check the text and retry. Fototakt stops before sharing if it cannot verify a requested caption.

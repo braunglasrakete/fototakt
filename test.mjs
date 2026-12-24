@@ -541,3 +541,26 @@ assert.deepEqual(sent,[['login',''],['prepare',sample],['share',sample]])
 assert.equal(plans[0].queue[0].caption,sample)
 assert.ok(!plans[0].active&&!plans[0].uncertain&&plans[0].error)
 console.log('OK: dry run and publication use the first caption, queue retained on verification failure')
+
+// A tab can report complete even though the previous document was destroyed.
+for(const fault of ['login','signin','prepare','empty','loop','share','other']){
+ plans=[plan('clock')]
+ const calls=[]
+ chrome.scripting.executeScript=async({args:[step]})=>{
+  calls.push(step)
+  if(step==='prepare'&&fault==='empty'&&calls.filter(s=>s===step).length===1)return []
+  if(step==='prepare'&&fault==='other')throw Error('Permission denied')
+  if((step===fault&&calls.filter(s=>s===step).length===1)||(step==='prepare'&&fault==='loop'))
+   throw Error('Frame with ID 0 was removed.')
+  return [{result:step==='login'?'signin':step==='signin'?'selected':step==='share'?'posted':'ready'}]
+ }
+ await check()
+ const failed=['loop','share','other'].includes(fault)
+ assert.equal(calls.filter(s=>s==='share').length,['loop','other'].includes(fault)?0:1)
+ assert.equal(plans[0].queue.length,failed?2:1)
+ assert.equal(!!plans[0].uncertain,fault==='share')
+ assert.equal(plans[0].active,!failed)
+ assert.equal(calls.filter(s=>s==='prepare').length,fault==='loop'?4:['prepare','empty'].includes(fault)?2:1)
+ assert.equal(calls.filter(s=>s==='signin').length,1)
+}
+console.log('OK: lost main frame during login, account switch, editor and Share, missing result, bounded retries, unrelated error')

@@ -75,6 +75,7 @@ login|Bitte die Anmeldung für {} im Instagram-Tab prüfen.|Check the login for 
 switch|Im Instagram-Tab zu {} wechseln.|Switch to {} in the Instagram tab.
 timeout|Kontowechsel nicht bestätigt. Bitte erneut testen.|Account switch unconfirmed. Test again.
 wrong|Zielkonto im letzten Dialog nicht eindeutig bestätigt.|Cannot verify the account in the final dialog.
+navigation|Instagram lädt wiederholt neu. Bitte erneut testen.|Instagram keeps reloading. Please run another test.
 create|Erstellen fehlt.|Create button missing.
 choosePhoto|Fotoauswahl fehlt.|Photo picker missing.
 photoError|Foto konnte nicht geladen werden.|Could not load photo.

@@ -1,3 +1,4 @@
+import {testNavigation} from './navigation.mjs'
 // Run from the repository root with Chrome and playwright-core installed.
 // An isolated local origin keeps the sample plans separate from extension data.
 import {chromium} from 'playwright-core'
@@ -6,6 +7,7 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:execFileSync('which',['google-chrome'],{encoding:'utf8'}).trim()})
 try{
+ await testNavigation(browser)
  const page=await browser.newPage({viewport:{width:1060,height:1600},locale:'en-GB',timezoneId:'Europe/Berlin'})
  const origin='http://localhost'
  const files={'plan.html':'text/html','style.css':'text/css','plan.js':'text/javascript','data.js':'text/javascript','locale.js':'text/javascript'}

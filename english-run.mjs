@@ -32,7 +32,7 @@ for(const mode of ['dry','saved','login','wrong profile','lost caption','no conf
  const dialog={...el(),contains:()=>true,querySelector:s=>phase==='file'&&s.startsWith('input[type=file]')?input:null,
  querySelectorAll(s){if(s.startsWith('textarea,'))return phase==='details'?[cap]:[];return states[phase]||[]}}
  Object.defineProperty(dialog,'innerText',{get:()=>phase==='success'?'Your post has been shared.':phase==='picker'?'Switch accounts\n'+user:(states[phase]||[]).map(e=>e.innerText).join('\n')})
- globalThis.document={querySelectorAll(s){
+ globalThis.document={querySelector:()=>null,querySelectorAll(s){
   if(s==='a[href]')return ['stay','login'].includes(phase)?[]:[{...el('Profile'),pathname:'/'+account+'/'}]
   if(s==='input[type=password]')return phase==='login'?[pw]:[]
   if(s.startsWith('[role=dialog]')||s.startsWith('[role=menu],'))return phase==='feed'?[]:[dialog]
