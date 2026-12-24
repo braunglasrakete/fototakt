@@ -1,6 +1,6 @@
 Fototakt 1.3.4 adds support for Instagram’s collapsed sidebar. The extension checks for hidden labels, sends pointer events to reveal the Post entry and recognizes the overlapping media icon beneath the active profile.
 
-If the entry remains ambiguous, Fototakt brings the tab forward and continues checking for about a minute. Hover over the sidebar and click **Post** if needed. Once the upload dialog appears, Fototakt takes over. There is no need to select a file manually.
+The previous two-step Create menu remains supported. If the entry remains ambiguous, Fototakt brings the tab forward and continues checking for about a minute. Hover over the sidebar and click **Post** if needed. Once the upload dialog appears, Fototakt takes over. There is no need to select a file manually.
 
 Please run **Test run** after updating. If the previous error paused your plan, check the next scheduled time before reactivating it. An overdue photo may be posted immediately.
 

@@ -315,13 +315,14 @@ export async function instagram(step,user,jpeg,square,remember=false,boxSet=fals
    }
    const createLabels=/^(create|erstellen|new post|neuer beitrag|beitrag erstellen|neuen beitrag erstellen|create (a )?new post|create post|new publication)$/
    const createButton=()=>all('nav,[role=navigation]').map(bar=>editorButton(createLabels,bar)).find(Boolean)||editorButton(createLabels,document)
-   const postButton=()=>{
+   const postButton=allowUnscoped=>{
     const label=/^(beitrag|post|neuer beitrag|new post|beitrag erstellen|create post)$/
     for(const root of all('[role=menu],[role=dialog],dialog,[popover]').reverse()){
+     if(/vom computer auswählen|select from computer|ziehe fotos|drag photos/i.test(root.innerText||''))continue
      const button=editorButton(label,root)
      if(button)return button
     }
-    return editorButton(/^(beitrag|post)$/,document)
+    if(allowUnscoped)return editorButton(/^(beitrag|post)$/,document)
    }
    // The newer sidebar has a static "Create new" heading and a direct
    // Post entry. Search within that group, never in the surrounding feed.
@@ -433,13 +434,14 @@ export async function instagram(step,user,jpeg,square,remember=false,boxSet=fals
    }
    if(account()!==user)throw Error('Profil hat sich geändert.')
    if(!entry.open)entry.button.click()
-   let picked=entry.open||entry.direct
+   let picked=entry.open
    const input=await wait(()=>{
     const file=photoInput()
     if(file)return file
     if(!picked){
-     const post=postButton()
-     if(post){
+     // A Create icon may open a separate menu even when its label says Post.
+     const post=postButton(!entry.direct)
+     if(post&&post!==entry.button&&!entry.button?.contains?.(post)){
       if(account()!==user)throw Error('Profil hat sich geändert.')
       picked=true
       post.click()

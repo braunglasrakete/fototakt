@@ -66,7 +66,7 @@ export async function testNavigation(browser){
   const p={user:'demo',active:false,queue:[{id:1,square:true}],history:[]}
   const listener={addListener(){}}
   let attempts=0,losses=0
-  const chrome={runtime:{onInstalled:listener,onMessage:listener,onStartup:listener},action:{onClicked:listener,setBadgeText(){}},
+  const chrome={runtime:{getPlatformInfo:async()=>({}),onInstalled:listener,onMessage:listener,onStartup:listener},action:{onClicked:listener,setBadgeText(){}},
    alarms:{onAlarm:listener},tabs:{create:async()=>{await page.goto(origin+(compact?'/second':'/first'));return {id:1}},
     update:async()=>{
      assert.equal(layout,'assist')
