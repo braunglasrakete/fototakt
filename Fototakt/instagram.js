@@ -1,5 +1,5 @@
 // Runs in Chrome's isolated world. No session tokens or password values are read.
-export async function instagram(step,user,jpeg,square,remember=false,boxSet=false,caption=''){
+export async function instagram(step,user,jpeg,square,remember=false,boxSet=false,caption='',assisted=false){
  const sleep=ms=>new Promise(r=>setTimeout(r,ms))
  const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'
  const all=(selector,root=document)=>Array.from(root.querySelectorAll(selector)).filter(visible)
@@ -342,14 +342,95 @@ export async function instagram(step,user,jpeg,square,remember=false,boxSet=fals
      }
     }
    }
+   // A narrow rail can expose its text only after pointer entry. React can
+   // replace the nodes on hover, so resolve the actual target again each time.
+   const action='button,[role=button],[role=link],[role=menuitem],a,[tabindex="0"]'
+   const postName=/^(?:(?:neu erstellen|create new) )?(?:beitrag|post|create post|beitrag erstellen|neuer beitrag|neuen beitrag erstellen|new post|create new post|foto oder video erstellen|create photo or video)$/
+   const clean=s=>norm(s).replace(/[\u200b-\u200f\u2060\ufeff]/g,'').replace(/\s+/g,' ')
+   const skipped='article,[role=article],[role=feed],footer,[role=dialog],dialog,form,[contenteditable=true]'
+   const hovered=new WeakSet()
+   function hover(node){
+    if(hovered.has(node))return
+    hovered.add(node)
+    const r=node.getBoundingClientRect()
+    const pos={clientX:r.left+r.width/2,clientY:r.top+r.height/2,view:window}
+    for(const type of ['pointerover','mouseover','pointerenter','mouseenter','pointermove','mousemove']){
+     const init={...pos,bubbles:!type.endsWith('enter')}
+     node.dispatchEvent(type.startsWith('pointer')?new PointerEvent(type,{...init,pointerType:'mouse',isPrimary:true}):new MouseEvent(type,init))
+    }
+   }
+   function compactPost(){
+    if(!document.body)return
+    const bars=new Set(all('nav,[role=navigation]'))
+    const profiles=all('a[href]').filter(a=>norm(a.pathname)===('/'+user+'/')||norm(a.pathname)==='/'+user)
+    for(const a of profiles){
+     if(a.closest(skipped))continue
+     for(let group=a.parentElement;group&&group!==document.body;group=group.parentElement){
+      if(group.querySelector('main,article,[role=feed]'))break
+      if(group.querySelector('a[href="/"],a[href^="/direct/"],a[href^="/reels"]'))bars.add(group)
+     }
+    }
+    const icons=new Set()
+    for(const bar of bars){
+     if(bar.closest(skipped))continue
+     const profile=profiles.find(a=>bar.contains(a)&&!a.closest(skipped))
+     if(profile)hover(profile)
+     hover(bar)
+     for(const icon of all('svg,img',bar)){
+      if(icon.closest(skipped)||profile?.contains(icon))continue
+      const target=icon.closest(action)||icon.parentElement
+      if(!target||target===bar||!bar.contains(target)||target.disabled||target.getAttribute('aria-disabled')==='true')continue
+      const href=target.getAttribute('href')
+      if(href&&!href.startsWith('#')&&!/^\/create(?:\/|$)/.test(href))continue
+      const names=[target,icon,...target.querySelectorAll('[aria-label],[title],title,span')]
+       .flatMap(el=>[el.getAttribute('aria-label'),el.getAttribute('title'),el.textContent]).map(clean).filter(Boolean)
+      if(names.some(v=>postName.test(v)))return target
+      if(!profile)continue
+      const rect=icon.getBoundingClientRect(),avatar=profile.getBoundingClientRect()
+      if(rect.top<avatar.bottom-2||rect.left>avatar.right+40||rect.right<avatar.left-40)continue
+      if(names.some(v=>/^(mehr|more|settings|einstellungen|reels?|story|live|threads|menu|menü)$/.test(v)))continue
+      hover(target)
+      hover(icon)
+      // Two overlapping media frames or a photo + play glyph, never a
+      // coordinate alone. An ambiguous icon can reveal a label but is not clicked.
+      if(icon.tagName.toLowerCase()!=='svg'||names.length)continue
+      const boxes=Array.from(icon.querySelectorAll('rect'),r=>r.getBoundingClientRect())
+      if(boxes.length===2){
+       const [a,b]=boxes.sort((a,b)=>a.left-b.left)
+       if(a.left<b.left&&b.left<a.right&&a.top<b.top&&b.top<a.bottom&&b.right>a.right&&b.bottom>a.bottom)icons.add(target)
+      }
+     }
+    }
+    const matches=new Set()
+    for(const node of all(action)){
+     if(node.closest(skipped)||node.disabled||node.getAttribute('aria-disabled')==='true')continue
+     if(node.matches('a[href]')&&!/^(#|\/create(?:\/|$)|$)/.test(node.getAttribute('href')))continue
+     const name=[node.getAttribute('aria-label'),node.getAttribute('title'),node.textContent].map(clean)
+     if(!name.some(n=>postName.test(n)))continue
+     if(![...bars].some(bar=>bar.contains(node))&&
+        (node.closest('main,[role=main]')||!node.querySelector('svg,img')))continue
+     matches.add(node)
+    }
+    if(matches.size===1)return [...matches][0]
+    if(!matches.size&&icons.size===1)return [...icons][0]
+   }
    function entryPoint(){
     if(photoInput())return {open:true}
-    const direct=directPost()
+    const direct=directPost()||compactPost()
     if(direct)return {button:direct,direct:true}
     const button=createButton()
     if(button)return {button,direct:false}
    }
-   const entry=await wait(entryPoint,'„Beitrag“ oder „Erstellen“ nicht gefunden.')
+   let entry
+   for(let i=0;i<(assisted?170:16);i++){
+    entry=entryPoint()
+    if(entry)break
+    await sleep(350)
+   }
+   if(!entry){
+    if(!assisted)return 'needsEditor'
+    throw Error('„Beitrag“ oder „Erstellen“ nicht gefunden.')
+   }
    if(account()!==user)throw Error('Profil hat sich geändert.')
    if(!entry.open)entry.button.click()
    let picked=entry.open||entry.direct

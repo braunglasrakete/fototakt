@@ -17,10 +17,10 @@ async function execute(i,test){
   const jpeg=await photo(item.id)
   if(!jpeg)throw Error('Lokale Datei fehlt.')
   tab=await chrome.tabs.create({url:'https://www.instagram.com/',active:false})
-  let boxSet=false,remembered=false
+  let boxSet=false,remembered=false,assisted=false
   async function run(step){
    const caption=step==='prepare'||step==='share'?(item.caption??''):''
-   const args=[step,job.user,step==='prepare'?jpeg:null,item.square,!!job.remember&&!remembered,boxSet,caption]
+   const args=[step,job.user,step==='prepare'?jpeg:null,item.square,!!job.remember&&!remembered,boxSet,caption,assisted]
    let res
    try{
     const results=await chrome.scripting.executeScript({target:{tabId:tab.id},func:instagram,args})
@@ -139,7 +139,15 @@ async function execute(i,test){
    if(!ready)throw Error('Anmeldung für @'+job.user+' nicht bestätigt. Bitte Chrome-Login prüfen und erneut testen.')
   }
   if(login!=='ready')await loaded()
-  if(await beforeShare('prepare')!=='ready')throw Error('Teilen-Dialog fehlt.')
+  let prepared=await beforeShare('prepare')
+  if(prepared==='needsEditor'){
+   assisted=true
+   await update(p=>{p.status='Bitte die Maus über die Instagram-Seitenleiste bewegen und bei Bedarf auf „Beitrag“ klicken. Fototakt wartet eine Minute.'})
+   await chrome.tabs.update(tab.id,{active:true})
+   await loaded()
+   prepared=await beforeShare('prepare')
+  }
+  if(prepared!=='ready')throw Error('Teilen-Dialog fehlt.')
   if(test){
    await update(p=>{p.status='Probelauf erfolgreich · nichts veröffentlicht';p.busy=p.error=false})
    return

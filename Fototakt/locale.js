@@ -76,6 +76,7 @@ switch|Im Instagram-Tab zu {} wechseln.|Switch to {} in the Instagram tab.
 timeout|Kontowechsel nicht bestätigt. Bitte erneut testen.|Account switch unconfirmed. Test again.
 wrong|Zielkonto im letzten Dialog nicht eindeutig bestätigt.|Cannot verify the account in the final dialog.
 navigation|Instagram lädt wiederholt neu. Bitte erneut testen.|Instagram keeps reloading. Please run another test.
+editorHelp|Bitte die Maus über die Instagram-Seitenleiste bewegen und bei Bedarf auf „Beitrag“ klicken. Fototakt wartet eine Minute.|Hover over the Instagram sidebar and click Post if needed. Fototakt will wait for one minute.
 create|„Beitrag“ oder „Erstellen“ nicht gefunden.|Could not find Post or Create.
 choosePhoto|Fotoauswahl fehlt.|Photo picker missing.
 photoError|Foto konnte nicht geladen werden.|Could not load photo.
